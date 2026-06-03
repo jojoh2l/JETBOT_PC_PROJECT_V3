@@ -35,6 +35,8 @@ class CsvLoggerNode:
                 "ai_latency_ms",
                 "collision_probs_json",
                 "yolo_labels_json",
+                "yolo_detections_json",
+                "command_debug_json",
             ],
         )
         self._writer.writeheader()
@@ -59,6 +61,8 @@ class CsvLoggerNode:
                 "ai_latency_ms": f"{ai.latency_ms:.2f}",
                 "collision_probs_json": json.dumps(ai.collision_probs, ensure_ascii=True),
                 "yolo_labels_json": json.dumps(ai.yolo_labels, ensure_ascii=True),
+                "yolo_detections_json": json.dumps(ai.yolo_detections, ensure_ascii=True),
+                "command_debug_json": json.dumps(command.debug, ensure_ascii=True),
             }
         )
         self._file.flush()

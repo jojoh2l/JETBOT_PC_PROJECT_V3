@@ -43,59 +43,144 @@
           <img class="video" src="/video_feed/yolo" alt="YOLO detection view">
         </article>
       </div>
+
       <pre id="stateBox"></pre>
     </section>
 
     <aside class="tuning-panel">
       <h2>Tuning</h2>
 
-      <label>
-        Mode
-        <select id="mode">
-          <option value="idle">idle</option>
-          <option value="manual">manual</option>
-          <option value="auto">auto</option>
-        </select>
-      </label>
-      <label class="wide-field">
-        Camera source
-        <input id="camera_url" type="text">
-      </label>
-      <label class="toggle">
-        Loop video
-        <input id="video_loop" type="checkbox">
-      </label>
-      <label>Loop Hz <input id="loop_hz" type="number" step="1"></label>
+      <section class="debug-section">
+        <div class="debug-header">
+          <h3>Debug Values</h3>
+          <span id="latencyBadge">0 ms</span>
+        </div>
+        <div class="metric-group">
+          <h3>Road PID</h3>
+          <dl>
+            <div><dt>road x/y</dt><dd id="metricRoadPoint">-</dd></div>
+            <div><dt>frame age</dt><dd id="metricFrameAge">-</dd></div>
+            <div><dt>target x</dt><dd id="metricTargetX">-</dd></div>
+            <div><dt>error</dt><dd id="metricError">-</dd></div>
+            <div><dt>steer</dt><dd id="metricSteer">-</dd></div>
+            <div><dt>Kp / Ki / Kd</dt><dd id="metricPidGains">-</dd></div>
+            <div><dt>P / I / D term</dt><dd id="metricPidTerms">-</dd></div>
+          </dl>
+        </div>
+        <div class="metric-group">
+          <h3>Collision</h3>
+          <dl>
+            <div><dt>class</dt><dd id="metricCollisionClass">-</dd></div>
+            <div><dt>score</dt><dd id="metricCollisionScore">-</dd></div>
+            <div><dt>decision</dt><dd id="metricDecision">-</dd></div>
+            <div><dt>reason</dt><dd id="metricReason">-</dd></div>
+          </dl>
+        </div>
+        <div class="metric-group">
+          <h3>PWM Output</h3>
+          <dl>
+            <div><dt>left / right</dt><dd id="metricPwm">-</dd></div>
+            <div><dt>raw left/right</dt><dd id="metricRawPwm">-</dd></div>
+            <div><dt>send pwm</dt><dd id="metricSendPwm">-</dd></div>
+            <div><dt>recovery</dt><dd id="metricRecovery">-</dd></div>
+          </dl>
+        </div>
+        <div class="metric-group">
+          <h3>YOLO Memory</h3>
+          <dl>
+            <div><dt>count</dt><dd id="metricYoloCount">-</dd></div>
+            <div><dt>labels</dt><dd id="metricYoloLabels">-</dd></div>
+            <div><dt>mission queue</dt><dd id="metricSignFlag">-</dd></div>
+            <div><dt>crosswalk phase</dt><dd id="metricCrosswalk">-</dd></div>
+          </dl>
+        </div>
+      </section>
 
-      <label class="toggle">
-        Send PWM
-        <input id="send_pwm" type="checkbox">
-      </label>
-      <label class="toggle">
-        Road AI
-        <input id="enable_road" type="checkbox">
-      </label>
-      <label class="toggle">
-        Collision AI
-        <input id="enable_collision" type="checkbox">
-      </label>
-      <label class="toggle">
-        YOLO AI
-        <input id="enable_yolo" type="checkbox">
-      </label>
+      <section class="tuning-section">
+        <h3>Runtime</h3>
+        <label>
+          Mode
+          <select id="mode">
+            <option value="idle">idle</option>
+            <option value="manual">manual</option>
+            <option value="auto">auto</option>
+          </select>
+        </label>
+        <label class="wide-field">
+          Camera source
+          <input id="camera_url" type="text">
+        </label>
+        <label class="toggle">
+          Loop video
+          <input id="video_loop" type="checkbox">
+        </label>
+        <label>Loop Hz <input id="loop_hz" type="number" step="1"></label>
+      </section>
 
-      <label>Base PWM <input id="base_pwm" type="number" step="0.01"></label>
-      <label>Max PWM <input id="max_pwm" type="number" step="0.01"></label>
-      <label>Road target X <input id="road_target_x" type="number" step="0.01"></label>
-      <label>Deadzone <input id="road_deadzone" type="number" step="0.01"></label>
-      <label>Kp <input id="pid_kp" type="number" step="0.01"></label>
-      <label>Ki <input id="pid_ki" type="number" step="0.001"></label>
-      <label>Kd <input id="pid_kd" type="number" step="0.01"></label>
-      <label>Stop threshold <input id="collision_stop_threshold" type="number" step="0.01"></label>
-      <label>Slow threshold <input id="collision_slow_threshold" type="number" step="0.01"></label>
-      <label>YOLO confidence <input id="yolo_confidence" type="number" step="0.01"></label>
-      <label>Manual left <input id="manual_left_pwm" type="number" step="0.01"></label>
-      <label>Manual right <input id="manual_right_pwm" type="number" step="0.01"></label>
+      <section class="tuning-section">
+        <h3>Motor PWM</h3>
+        <label class="toggle">
+          Send PWM
+          <input id="send_pwm" type="checkbox">
+        </label>
+        <label class="wide-field">
+          Robot URL/IP
+          <input id="robot_url" type="text">
+        </label>
+        <label>
+          Transport
+          <select id="robot_transport">
+            <option value="udp">udp</option>
+            <option value="http">http</option>
+          </select>
+        </label>
+        <label>UDP port <input id="robot_udp_port" type="number" step="1"></label>
+        <label>Base PWM <input id="base_pwm" type="number" step="0.01"></label>
+        <label>Max PWM <input id="max_pwm" type="number" step="0.01"></label>
+        <label>Manual left <input id="manual_left_pwm" type="number" step="0.01"></label>
+        <label>Manual right <input id="manual_right_pwm" type="number" step="0.01"></label>
+      </section>
+
+      <section class="tuning-section">
+        <h3>Road Model + PID</h3>
+        <label class="toggle">
+          Road AI
+          <input id="enable_road" type="checkbox">
+        </label>
+        <label>Road target X <input id="road_target_x" type="number" step="0.01"></label>
+        <label>Deadzone <input id="road_deadzone" type="number" step="0.01"></label>
+        <label>Kp <input id="pid_kp" type="number" step="0.01"></label>
+        <label>Ki <input id="pid_ki" type="number" step="0.001"></label>
+        <label>Kd <input id="pid_kd" type="number" step="0.01"></label>
+      </section>
+
+      <section class="tuning-section">
+        <h3>Collision Model</h3>
+        <label class="toggle">
+          Collision AI
+          <input id="enable_collision" type="checkbox">
+        </label>
+        <label>Stop threshold <input id="collision_stop_threshold" type="number" step="0.01"></label>
+        <label>Slow threshold <input id="collision_slow_threshold" type="number" step="0.01"></label>
+        <label>Reverse turn sec <input id="recovery_reverse_turn_seconds" type="number" step="0.05"></label>
+        <label>Reverse sec <input id="recovery_reverse_seconds" type="number" step="0.05"></label>
+      </section>
+
+      <section class="tuning-section">
+        <h3>YOLO Model</h3>
+        <label class="toggle">
+          YOLO AI
+          <input id="enable_yolo" type="checkbox">
+        </label>
+        <label>YOLO confidence <input id="yolo_confidence" type="number" step="0.01"></label>
+        <label>Crosswalk arm Y <input id="mission_crosswalk_arm_y" type="number" step="0.01"></label>
+        <label>Crosswalk turn Y <input id="mission_crosswalk_trigger_y" type="number" step="0.01"></label>
+        <label>Stop center Y <input id="mission_stop_trigger_y" type="number" step="0.01"></label>
+        <label>Stop area ratio <input id="mission_stop_area_ratio" type="number" step="0.01"></label>
+        <label>Stop seconds <input id="mission_stop_seconds" type="number" step="0.1"></label>
+        <label>Turn seconds <input id="mission_turn_seconds" type="number" step="0.05"></label>
+        <label>Sign cooldown <input id="mission_sign_cooldown" type="number" step="0.1"></label>
+      </section>
 
       <div class="button-row">
         <button id="saveButton">Save CSV</button>

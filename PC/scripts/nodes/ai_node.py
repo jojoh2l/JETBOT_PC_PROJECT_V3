@@ -102,6 +102,8 @@ class AINode:
         if not len(result.boxes):
             return []
 
+        frame_height, frame_width = getattr(result, "orig_shape", (0, 0))[:2]
+        frame_area = max(float(frame_width * frame_height), 1.0)
         boxes = result.boxes.xyxy.detach().cpu().tolist()
         classes = result.boxes.cls.detach().cpu().tolist()
         confidences = result.boxes.conf.detach().cpu().tolist()
@@ -109,12 +111,22 @@ class AINode:
 
         for box, class_id, confidence in zip(boxes, classes, confidences):
             class_index = int(class_id)
+            x1, y1, x2, y2 = [float(value) for value in box]
+            width = max(x2 - x1, 0.0)
+            height = max(y2 - y1, 0.0)
+            center_x = x1 + width / 2.0
+            center_y = y1 + height / 2.0
             detections.append(
                 {
-                    "xyxy": [float(value) for value in box],
+                    "xyxy": [x1, y1, x2, y2],
                     "class_id": class_index,
                     "label": str(names.get(class_index, class_index)),
                     "confidence": float(confidence),
+                    "center_x_norm": center_x / frame_width if frame_width else None,
+                    "center_y_norm": center_y / frame_height if frame_height else None,
+                    "top_y_norm": y1 / frame_height if frame_height else None,
+                    "bottom_y_norm": y2 / frame_height if frame_height else None,
+                    "area_ratio": (width * height) / frame_area,
                 }
             )
         return detections

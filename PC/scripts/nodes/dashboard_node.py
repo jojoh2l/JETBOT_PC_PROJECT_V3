@@ -13,9 +13,10 @@ from core.shared_state import SharedState
 class DashboardNode:
     """Flask dashboard for live state, config tuning, and MJPEG preview."""
 
-    def __init__(self, state: SharedState, config_manager: ConfigManager, pc_dir: Path):
+    def __init__(self, state: SharedState, config_manager: ConfigManager, pc_dir: Path, stop_callback=None):
         self.state = state
         self.config_manager = config_manager
+        self.stop_callback = stop_callback
         self.app = Flask(
             __name__,
             template_folder=str(pc_dir / "templates"),
@@ -41,7 +42,9 @@ class DashboardNode:
 
         @self.app.route("/api/stop", methods=["POST"])
         def api_stop():
-            config = self.config_manager.update({"mode": "idle"}, save=True)
+            config = self.config_manager.update({"mode": "idle", "send_pwm": False}, save=True)
+            if self.stop_callback is not None:
+                self.stop_callback()
             return jsonify(config.to_dict())
 
         @self.app.route("/video_feed")

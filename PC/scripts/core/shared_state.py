@@ -24,7 +24,7 @@ class SharedState:
             return
         with self._lock:
             self._latest_jpeg = buffer.tobytes()
-            self._frames["combined"] = buffer.tobytes()
+            self._frames["raw"] = buffer.tobytes()
 
     def update_frames(self, frames: dict[str, Any], jpeg_quality: int = 80, scale: float = 1.0) -> None:
         encoded_frames: dict[str, bytes] = {}

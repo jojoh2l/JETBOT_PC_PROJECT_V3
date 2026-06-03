@@ -23,11 +23,11 @@ class PipelineRuntime:
         config = self._resolve_paths(self.config_manager.snapshot())
 
         self.state = SharedState()
-        self.dashboard = DashboardNode(self.state, self.config_manager, self.pc_dir)
         self.camera = CameraNode(config.camera_url, config.video_loop)
         self.ai = AINode(config)
         self.logic = LogicNode()
         self.robot = RobotClientNode(config.robot_url)
+        self.dashboard = DashboardNode(self.state, self.config_manager, self.pc_dir, stop_callback=self.robot.stop)
         self.logger = CsvLoggerNode(config.log_dir)
         self.visualizer = VisualizationNode()
         self.running = False
@@ -43,7 +43,7 @@ class PipelineRuntime:
             while self.running:
                 loop_start = time.time()
                 config = self._resolve_paths(self.config_manager.snapshot())
-                self.robot.update_url(config.robot_url)
+                self.robot.update_config(config)
                 self.camera.update_source(config.camera_url, config.video_loop)
 
                 try:
@@ -57,6 +57,12 @@ class PipelineRuntime:
                     time.sleep(0.05)
                     continue
 
+                self.state.update_frame(
+                    packet.frame,
+                    jpeg_quality=config.dashboard_jpeg_quality,
+                    scale=config.dashboard_scale,
+                )
+
                 ai_output = self.ai.predict(packet, config)
                 command = self.logic.decide(ai_output, config)
 
@@ -68,7 +74,11 @@ class PipelineRuntime:
 
                 self.logger.write(ai_output, command, config)
                 frames = self.visualizer.render(packet.frame, ai_output, config)
-                self.state.update_frames(frames)
+                self.state.update_frames(
+                    frames,
+                    jpeg_quality=config.dashboard_jpeg_quality,
+                    scale=config.dashboard_scale,
+                )
 
                 now = time.time()
                 fps = 1.0 / max(now - last_frame_time, 1e-3)
@@ -77,6 +87,7 @@ class PipelineRuntime:
                     running=True,
                     frame_id=packet.frame_id,
                     fps=fps,
+                    frame_age_ms=(now - packet.timestamp) * 1000.0,
                     last_error=last_error,
                     ai=ai_output.to_dict(),
                     command=command.to_dict(),
@@ -87,6 +98,8 @@ class PipelineRuntime:
         finally:
             self.running = False
             self.state.update_status(running=False)
+            self.robot.stop()
+            time.sleep(0.05)
             self.camera.stop()
             self.logger.close()
 

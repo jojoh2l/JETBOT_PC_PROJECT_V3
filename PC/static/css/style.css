@@ -48,7 +48,7 @@ h3 {
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-columns: minmax(0, 1fr) 430px;
   gap: 16px;
   padding: 16px;
 }
@@ -110,6 +110,80 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.debug-section,
+.tuning-section {
+  border: 1px solid #2d4054;
+  border-radius: 8px;
+  background: #132233;
+  padding: 12px;
+}
+
+.debug-section {
+  display: grid;
+  gap: 10px;
+}
+
+.debug-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#latencyBadge {
+  color: #9ce7c2;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.metric-group {
+  border-top: 1px solid #26394d;
+  padding-top: 10px;
+}
+
+.metric-group:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.metric-group dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.metric-group dl div {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.metric-group dt {
+  color: #95a9bc;
+  font-size: 12px;
+}
+
+.metric-group dd {
+  min-width: 0;
+  margin: 0;
+  color: #f3f8ff;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.tuning-section {
+  display: grid;
+  gap: 10px;
+}
+
+.tuning-section h3,
+.debug-section h3 {
+  color: #ffffff;
 }
 
 label {
